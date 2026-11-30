@@ -17,7 +17,7 @@ A coin on a script is one output. A direct send creates a second coin beside the
 
 ## A require is not authorization
 
-A covenant function with no matching tapscript is the server plus the function-tweaked emulator. Anyone who can build that transaction can pass the `require`. A `require` checks the transaction. It does not identify who may move the coins.
+A function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (`tweak(operator, fn)`), which the SDK expands to the server plus the function-tweaked emulator until the stack supports a single operator key. Anyone who can build that transaction can pass the `require`. A `require` checks the transaction. It does not identify who may move the coins.
 
 ## The receiver signs by spending
 
@@ -35,6 +35,6 @@ If the funder must sign every later spend, they have to be online. A standing or
 
 `checkSig` keeps a pubkey in the transaction. A token dispensed onto the receiver's script is the right instead. They exercise it by spending that coin and burning the token. The contract checks the burn. It does not ask for their signature.
 
-A tokenized vault omits the exit tapscript, so no holder can spend its output if the operator stops cosigning. The operator still cosigns its spends, and accepts the output in a batch registration request and as a boarding input.
+A tokenized vault has no exit path, so no holder can spend its output if the operator is unavailable. The operator still cosigns its spends, and accepts the output in a batch registration request and as a boarding input.
 
 Then write the contract, draw it with `covenant-viz`, spend the artifact, show the one next action from that transaction, and prove it on regtest. When the contract changes, that README is regenerated in the same commit as the `.ark` file.
