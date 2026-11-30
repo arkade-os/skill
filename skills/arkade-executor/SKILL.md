@@ -2,7 +2,7 @@
 name: arkade-executor
 description: >
   Make an Arkade contract act while nobody is online: write an executord
-  template, register it, and register a delegation so the executor renews,
+  template, register it, and register a delegation so an executor renews,
   refunds, publishes or forwards the coin by itself. Use for
   arkade-os/executor, executord, `template/v1` documents, delegations,
   renewal before a coin expires, a refund after a deadline, a standing order
@@ -20,7 +20,7 @@ Three documents, in this order:
 
 1. **Artifact**: the contract, as `writing-arkade-contracts` compiled it.
 2. **Template**: one spend of that contract, with `<variables>` where instances differ.
-3. **Delegation**: a template plus values for its variables. It is what makes the executor watch an address.
+3. **Delegation**: a template plus values for its variables. It is what makes an executor watch an address.
 
 The page still does everything a person must be present for. A page that works with no executor, and hands over what it can when one is there, is the shape to aim for.
 
@@ -28,39 +28,39 @@ The page still does everything a person must be present for. A page that works w
 
 Decide this before writing anything. A spend fits a template only when every item of its witness is known when the delegation is registered:
 
-- Signatures of the operator and the emulator. The executor asks for them.
+- Signatures of the operator and the emulator. An executor asks for them.
 - Values fixed at registration, passed as variables.
 
 It does not fit when it needs:
 
 - **The owner's signature.** Cancel, withdraw, close: the page does those.
-- **A value that exists only at that moment**, such as a price. The executor cannot fetch anything.
+- **A value that exists only at that moment**, such as a price. An executor cannot fetch anything.
 
 What usually fits: renew a coin before it expires, refund a deposit after its deadline, turn a paid deposit into the coin it was for (publish an offer, open a vault), board a confirmed onchain deposit, forward a payment to a fixed script.
 
 If the step you want does not fit, that is a contract question, not a template one. Add a function whose only conditions are time and the shape of the outputs, then template that.
 
-## The leaf the executor spends
+## The function an executor spends
 
-The executor's artifact parser is stricter than the SDK's. It accepts the top-level fields `contractName`, `constructorInputs`, `structs`, `functions` (and drops `formatVersion`, `source`, `compiler`, `updatedAt`, `fingerprint`). Any other field is refused. In `asm` it accepts opcodes, decimal numbers up to 2^53 − 1, `0x` hex pushes, constructor names, and these placeholders only: `<SERVER_KEY>`, `<COSIGNER_KEY>`, `<EMULATOR_KEY:fn>`, `<TWEAK:pubkey:fn>`.
+An executor's artifact parser is stricter than the SDK's. It accepts the top-level fields `contractName`, `constructorInputs`, `structs`, `functions` (and drops `formatVersion`, `source`, `compiler`, `updatedAt`, `fingerprint`). Any other field is refused. In `asm` it accepts opcodes, decimal numbers up to 2^53 − 1, `0x` hex pushes, constructor names, and these placeholders only: `<OPERATOR_KEY>`, `<BATCH_COSIGNER_KEY>`, `<EMULATOR_KEY:fn>`, `<TWEAK:pubkey:fn>`. It also reads the older `<SERVER_KEY>` and `<COSIGNER_KEY>` as the first two. A delegation refuses a function that names `<BATCH_COSIGNER_KEY>`.
 
-A leaf it can spend has every signature marked `"injected": true`:
+A function it can spend has every signature marked `"injected": true`:
 
 ```json
 {
   "name": "refund",
   "asm": ["<deadline>", "OP_CHECKLOCKTIMEVERIFY", "OP_DROP",
-          "<SERVER_KEY>", "OP_CHECKSIGVERIFY", "<EMULATOR_KEY:refund>", "OP_CHECKSIG"],
+          "<OPERATOR_KEY>", "OP_CHECKSIGVERIFY", "<EMULATOR_KEY:refund>", "OP_CHECKSIG"],
   "witness": [
-    {"name": "serverSig", "type": "signature", "encoding": "schnorr-64", "injected": true},
+    {"name": "operatorSig", "type": "signature", "encoding": "schnorr-64", "injected": true},
     {"name": "emulatorSig", "type": "signature", "encoding": "schnorr-64", "injected": true}
   ]
 }
 ```
 
-A leaf with a signature that is not injected is refused at registration: `needs signature "ownerSig", which nobody injects`.
+A function with a signature that is not injected is refused at registration: `needs signature "ownerSig", which nobody injects`.
 
-Which keys a covenant leaf names depends on who runs the covenants for that operator. Do not guess. Read a default artifact from the executor you target and copy its leaf:
+Which keys a function with Arkade Script names depends on the operator. Do not guess. Read a default artifact from the executor you target and copy the keys its function names:
 
 ```bash
 curl -s https://executor.mutinynet.arkade.sh/v1/templates | jq -r '.templates[] | .id + " " + .type'
@@ -100,10 +100,10 @@ A template is strict JSON: an unknown key, a key in another case or a `null` is 
 
 `type` decides what is sent, and several fields follow from it:
 
-| `type` | What the executor sends | `fees` | Inputs |
+| `type` | What an executor sends | `fees` | Inputs |
 |---|---|---|---|
 | `virtual` | an offchain transaction | refused: the outputs take the whole input | offchain |
-| `proof` | an intent that joins a batch (renewal, boarding) | `{"from": input, "max": n}`, the most that may leave | offchain, or `"type": "onchain"` for a boarding deposit |
+| `proof` | a proof that joins a batch (renewal, boarding) | `{"from": input, "max": n}`, the most that may leave | offchain, or `"type": "onchain"` for a boarding deposit |
 | `onchain` | a bitcoin transaction | same as `proof` | onchain |
 
 `delegation.schedule` says when an input is due. With none, a coin is spent as soon as it is there. `{"before_expiry_seconds": n}` waits until that long before an offchain coin expires. `{"min_confirmations": n}` waits for an onchain coin to be buried.
@@ -112,9 +112,10 @@ A template is strict JSON: an unknown key, a key in another case or a `null` is 
 - **A binding** is an integer, a boolean, or a string that concatenates hex, `<variable>` and `$(expression)`. `"5120<program>"` is a taproot output script. `"$(<pk> 1 32 OP_SUBSTR)"` runs Script at build time and must leave exactly one item, here the x-only key of a 33-byte one. One space between tokens, no nesting.
 - **Outputs** take every sat of every input exactly once: each input needs exactly one draw with no `amount`, the remainder. `locking` is `{"from": input}` for the same script, `{"contract": {...}}` for a contract, or a script string.
 - **Indexes.** When the covenant reads `tx.outputs[0]`, give every output an `"index"` and place the extension with `"packets": {"output_index": n}`. Either every output has an index or none.
-- **A locktime in the leaf** needs no field. The executor reads `OP_CHECKLOCKTIMEVERIFY` from the leaf and waits for it.
+- **A locktime in the function** needs no field. An executor reads `OP_CHECKLOCKTIMEVERIFY` from the spent function and waits for it. Write every deadline that way, as `after(deadline)` in a `tapscript` function. An executor does not read `checkTime` from the Arkade Script, so it tries the spend as soon as the coin arrives, and ten refusals switch the template off.
+- **A deadline must come before the coin expires.** A coin is tracked under one delegation, so a refund template cannot be paired with a renewal on the same address.
 
-[references/template-v1.md](references/template-v1.md) lists every field, the three templates this skill was written from, and what each refusal means. Read it when a registration is refused or the template is not one of the shapes above.
+[references/template-v1.md](references/template-v1.md) lists the fields, the three templates this skill was written from, and what each refusal means. Read it when a registration is refused or the template is not one of the shapes above.
 
 ### Packets
 
@@ -127,11 +128,11 @@ A coin whose terms travel in an extension packet needs the template to say what 
 }
 ```
 
-`copy` carries the packet to the new transaction, `emit` writes one from a binding, `drop` discards one. Set `"unmatched": "drop"` whenever a coin can be created by a transaction that carries other packets, for instance a price note next to the state. Without it the executor refuses those coins, and each refusal counts against the template.
+`copy` carries the packet to the new transaction, `emit` writes one from a binding, `drop` discards one. Set `"unmatched": "drop"` whenever a coin can be created by a transaction that carries other packets, for instance a price note next to the state. Without it an executor refuses those coins, and each refusal counts against the template.
 
 ## Check it before anyone registers it
 
-[scripts/check](scripts/check) runs the documents through the executor's own engine, with no executor and no network. It needs Go; the first run downloads the engine.
+[scripts/check](scripts/check) runs the documents through executord's own engine, with no executor and no network. It needs Go; the first run downloads the engine.
 
 ```bash
 cd <this skill>/scripts/check
@@ -140,12 +141,12 @@ go run . -operator <operatorPubkey> -emulator <emulatorPubkey> \
   template.json delegation.json contract.artifact.json   # and the script each input resolves to
 ```
 
-It prints the id the executor will return for each artifact and for the template, so the template can name its artifacts, and the app its template, before anything is posted. With a delegation and the two keys of `/v1/info`, it prints the script of each input: compare it with the script the SDK derives. `go.mod` pins the engine to a commit of arkade-os/executor; an id that differs from the one a live executor returns means that executor runs another version.
+It prints the id an executor will return for each artifact and for the template, so the template can name its artifacts, and the app its template, before anything is posted. With a delegation and the two keys of `/v1/info`, it prints the script of each input: compare it with the script the SDK derives. `go.mod` pins the engine to a commit of arkade-os/executor; an id that differs from the one a live executor returns means that executor runs another version.
 
 Some values pass every check here and at registration, and fail only when a coin is there. Each such failure counts against the template, so check them in the page before registering a delegation:
 
 - **A `5120<program>` output needs a valid taproot key.** 32 arbitrary bytes are a point on the curve about half the time. Anything else is refused at every attempt: `an offchain output needs a valid taproot key`.
-- **An exit leaf's delay must be at least the operator's `unilateralExitDelay`.** arkd refuses to spend a coin whose script has a shorter one: `exit delay is too short`. Take the delay from the SDK session, never from a constant. It is part of the address, so it cannot be fixed afterwards.
+- **An exit path's delay must be at least the operator's `unilateralExitDelay`.** arkd refuses to spend a coin whose script has a shorter one: `exit delay is too short`. Take the delay from the SDK session, never from a constant. It is part of the address, so it cannot be fixed afterwards.
 
 ## Register
 
@@ -162,7 +163,7 @@ post template renew.json               # .template.id goes into the app
 
 - An id is the hash of the document's canonical form. Registering twice returns the same id, so a deploy script can always post.
 - The template names its artifacts by id, and the app names its templates by id. Commit both ids. A test that recomputes them catches a contract edit that silently changed an address.
-- The public port (`7080`) reads artifacts and templates. It also registers them only when the executor runs with `EXECUTOR_PUBLIC_REGISTRY=true`; otherwise its operator posts them on the admin port (`7081`), which is private.
+- The public port (`7080`) reads artifacts and templates. It also registers them only when the executor runs with `EXECUTOR_PUBLIC_REGISTRY=true`; otherwise whoever runs it posts them on the admin port (`7081`), which has no authentication and stays behind its own proxy.
 - At startup, ask the executor what it has: `GET /v1/info` returns `operatorPubkey` and `emulatorPubkey`, and `GET /v1/template/<id>` answers 200 or not. Addresses depend on both keys. If they are not the keys the SDK session uses, or the template is missing, the page keeps doing the step itself.
 
 ## Delegate
@@ -170,12 +171,12 @@ post template renew.json               # .template.id goes into the app
 ```bash
 curl -sS -X POST -H 'content-type: application/json' "$url/v1/delegation" -d '{
   "templateId": "<template id>",
-  "variables": {"owner": "02…33 bytes", "exit_delay": "0002", "renewal_window": "805101", "max_fee": "e803"},
+  "variables": {"owner": "02…33 bytes", "exit_delay": "040040", "renewal_window": "805101", "max_fee": "e803"},
   "expiresAt": 0
 }'
 ```
 
-- **Every value is lower-case hex of the bytes Script would push.** A `pubkey` is the 33-byte compressed key. An `int` is a minimal little-endian script number, with an extra `00` when the top bit is set: 1000 is `e803`, 86400 is `805101`, 128 is `8000`, and 0 is the empty string. Decimal text is the usual mistake. `"86400"` is refused as `invalid_variables`, but `"1001"` is valid hex for 272 and is accepted: the address check below is what catches it.
+- **Every value is lower-case hex of the bytes Script would push.** A `pubkey` is the 33-byte compressed key. An `int` is a minimal little-endian script number, with an extra `00` when the top bit is set: 1000 is `e803`, 86400 is `805101`, 128 is `8000`, 4194308 (2,048 seconds as a BIP68 sequence) is `040040`, and 0 is the empty string. Decimal text is the usual mistake. `"86400"` is refused as `invalid_variables`, but `"1001"` is valid hex for 272 and is accepted: the address check below is what catches it.
 - Send every declared variable and nothing else.
 - `expiresAt` is unix seconds, at least a day ahead by default; 0 never expires.
 - The reply lists `delegation.inputs[].address`. Compare it with the address the SDK derived before showing either to a user. A mismatch means the artifact, an argument or a key differs, and a coin sent there would not be the one the page tracks.
@@ -193,24 +194,23 @@ A coin expires. Anything meant to live longer than one batch needs a `renew` fun
 ```solidity
 function renew() {
   require(checkTime(this.expiry - renewalWindow), "too early");
-  require(tx.intent.field(bytes("type")) == bytes("register"), "not a registration");
-  require(tx.intent.field(bytes("onchain_output_indexes")) == bytes("[]"), "onchain output");
+  require(tx.proof.field("type") == "register", "not a registration");
+  require(tx.proof.field("onchain_output_indexes") == "[]", "onchain output");
   int out = this.activeInputIndex - 1;
   require(tx.outputs[out].value + maxFee >= tx.input.current.value, "fee");
   require(this.tunnel(out, { script: true, value: false, assets: true }), "tunnel");
 }
 ```
 
-- **Input 0 of an intent is its message.** The coin at input `i` pays output `i - 1`, hence `activeInputIndex - 1`.
-- **The window is when a coin becomes eligible, not when it is renewed.** The executor may hold it until shortly before it expires (`EXECUTOR_RESERVE`, 15 minutes by default) so that renewals share a batch. Do not read a coin that is inside its window and not yet renewed as a failure.
+- **Input 0 of a proof is its message.** The coin at input `i` pays output `i - 1`, hence `activeInputIndex - 1`.
+- **The window is when a coin becomes eligible, not when it is renewed.** An executor may hold it until shortly before it expires (`EXECUTOR_RESERVE`, 15 minutes by default) so that renewals share a batch. Do not read a coin that is inside its window and not yet renewed as a failure.
 - **Leave room for the fee.** The coin must hold its dust plus `maxFee`. A coin that the fee would push under dust is skipped: it is not renewed and it does not count as a failure, so it expires quietly.
-- **arkd up to v0.9.26 takes a coin into a batch only if its script has an exit leaf.** A shared contract that names no owner has none to offer. Give it an exit leaf on the BIP 341 point nobody can sign for, `50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0`. It satisfies arkd and gives nobody a way out; say so in the README.
 - **A new coin expires with the earliest coin it was made from.** A counterparty can spend an old coin next to yours and shorten its life. Renewal is what puts it back.
 - **Carry the state.** `copy` the packets the contract reads and route the assets, as above. A renewal that drops them leaves a coin its own script can no longer spend.
 
 ## What switches a template off
 
-A template refused ten times in a row (default) is disabled for everyone, until the executor's operator enables it again. A success resets the count. Coins arkd refuses for their state, and coins that fees or dust leave unspendable, do not count.
+A template refused ten times in a row (default) is disabled for everyone, until whoever runs the executor enables it again. A success resets the count. Coins arkd refuses for their state, and coins that fees or dust leave unspendable, do not count.
 
 - Anyone can send a coin to a shared address. Ten coins the template cannot spend switch renewal off for the whole market. State that in the README of a contract with a shared address.
 - The template cannot be changed. A fix is a new document, a new id, a new registration, and new delegations from the app.

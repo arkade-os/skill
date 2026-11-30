@@ -3,7 +3,7 @@ module check
 go 1.27.4
 
 require (
-	github.com/arkade-os/executor/pkg/template v0.0.0-20261124113042-b94f196b1a2d
+	github.com/arkade-os/executor/pkg/template v0.0.0-20261126151421-facc9afc968e
 	github.com/btcsuite/btcd/btcec/v2 v2.5.0
 )
 

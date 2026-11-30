@@ -47,7 +47,7 @@ func main() {
 	}
 }
 
-func check(tmplPath, delegationPath string, artifacts []string, server, emulator string) (*report, error) {
+func check(tmplPath, delegationPath string, artifacts []string, operator, emulator string) (*report, error) {
 	r := &report{Artifacts: map[string]string{}}
 	docs := map[string][]byte{}
 	for _, p := range artifacts {
@@ -88,8 +88,8 @@ func check(tmplPath, delegationPath string, artifacts []string, server, emulator
 			return r, fmt.Errorf("variable %q is not hex: %q", name, v)
 		}
 	}
-	keys := template.Keys{Cosigner: placeholder(3)}
-	if keys.Server, err = key(server, 1); err != nil {
+	keys := template.Keys{BatchCosigner: placeholder(3)}
+	if keys.Operator, err = key(operator, 1); err != nil {
 		return r, err
 	}
 	if keys.Emulator, err = key(emulator, 2); err != nil {

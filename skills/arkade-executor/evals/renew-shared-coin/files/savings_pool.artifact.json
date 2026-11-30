@@ -8,14 +8,6 @@
     {
       "name": "maxFee",
       "type": "int"
-    },
-    {
-      "name": "exitKey",
-      "type": "pubkey"
-    },
-    {
-      "name": "exitDelay",
-      "type": "int"
     }
   ],
   "structs": [],
@@ -139,28 +131,6 @@
               "type": "signature",
               "encoding": "schnorr-64",
               "injected": true
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "exit",
-      "leaves": [
-        {
-          "name": "exit",
-          "asm": [
-            "<exitDelay>",
-            "OP_CHECKSEQUENCEVERIFY",
-            "OP_DROP",
-            "<exitKey>",
-            "OP_CHECKSIG"
-          ],
-          "witness": [
-            {
-              "name": "exitSig",
-              "type": "signature",
-              "encoding": "schnorr-64"
             }
           ]
         }
