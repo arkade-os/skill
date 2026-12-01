@@ -71,7 +71,7 @@ When the compiler's artifact differs from that (another key placeholder, an exit
 
 ## Write the template
 
-A template is strict JSON: an unknown key, a key in another case or a `null` is refused. The smallest useful one renews a coin:
+A template is strict JSON: an unknown key, a key in another case or a `null` is refused. The smallest useful one renews a coin of a contract that takes an owner, an exit delay, a renewal window and a fee cap:
 
 ```json
 {
