@@ -40,6 +40,7 @@ func main() {
 		fail("usage: check [-operator hex] [-emulator hex] <template> <delegation|-> <artifact>...")
 	}
 	r, err := check(flag.Arg(0), flag.Arg(1), flag.Args()[2:], *operator, *emulator)
+	// check always returns a report of plain strings, so MarshalIndent can't fail.
 	out, _ := json.MarshalIndent(r, "", "  ")
 	fmt.Println(string(out))
 	if err != nil {
