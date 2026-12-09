@@ -6,14 +6,14 @@ description: >
   same-index check on a dotted edge. Say who signs versus who can build the
   synthesized `<OPERATOR_KEY:fn>` spend. A require is not
   authorization. A direct send is a second coin beside the continuation. Use
-  after writing-arkade-contracts, in the same commit as the .ark file. An
+  after writing-arkade-programs, in the same commit as the .ark file. An
   interactive page is only when a public input changes the payment. Do not
   use for arkadec, the SDK spend, or the product screen.
 ---
 
 # Draw the program
 
-Run this after `writing-arkade-contracts` and before `arkade-contract`. The `.ark` file is already written. Read that file and write the README. Regenerate it when the file changes, in the same commit.
+Run this after `writing-arkade-programs` and before `arkade-contract`. The `.ark` file is already written. Read that file and write the README. Regenerate it when the file changes, in the same commit.
 
 The README has four parts: an opening, Programs, Functions, then Transactions. Each transaction is one picture.
 

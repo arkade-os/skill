@@ -12,7 +12,7 @@ npx skills add arkade-os/skills
 
 1. **Product.** Follow `arkade-product`. A coin is not a balance. A `require` is not authorization. Pin the outputs in the address that gets funded. A standing order completes later without the funder. A token burn is the right, in place of `checkSig`.
 
-2. **Write the program.** Follow `writing-arkade-contracts`. It clones [arkade-os/compiler](https://github.com/arkade-os/compiler) and runs `arkadec`. Commit the `.ark` file and the artifact with the README from the next step. Leave `compiler/` untracked.
+2. **Write the program.** Follow `writing-arkade-programs`. It clones [arkade-os/compiler](https://github.com/arkade-os/compiler) and runs `arkadec`. Commit the `.ark` file and the artifact with the README from the next step. Leave `compiler/` untracked.
 
 3. **covenant-viz.** Follow `covenant-viz`. Regenerate the README in that same commit: the coins, each program, each function as a signature and a short list, and one mermaid transaction per action. Inputs, the action, then outputs. A dotted edge is a same-index check the script writes. A `require` is not authorization. A direct send to an address is a second coin.
 

@@ -3,13 +3,13 @@ name: arkade-product
 description: >
   Decide what an Arkade program tracks before writing it. Use when a coin, a
   balance, a standing order, a staging output, or a token right is still
-  unnamed. Run before writing-arkade-contracts. Do not use for arkadec,
+  unnamed. Run before writing-arkade-programs. Do not use for arkadec,
   timelocks, the SDK, or regtest.
 ---
 
 # Decide the program
 
-Run this before `writing-arkade-contracts`. The `.ark` file records choices already made. A screen that lists every function is the form this skill exists to prevent. Clocks and the exit path are that writing skill's job.
+Run this before `writing-arkade-programs`. The `.ark` file records choices already made. A screen that lists every function is the form this skill exists to prevent. Clocks and the exit path are that writing skill's job.
 
 ## A coin is not a balance
 

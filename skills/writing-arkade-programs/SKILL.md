@@ -1,5 +1,5 @@
 ---
-name: writing-arkade-contracts
+name: writing-arkade-programs
 description: >
   Author and edit an Arkade program in `.ark`, and compile it with
   arkadec to an artifact. Use for constructor state, spend functions,
