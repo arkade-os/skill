@@ -11,7 +11,7 @@ description: >
   use for arkadec, the SDK spend, or the product screen.
 ---
 
-# Draw the covenant
+# Draw the contract
 
 Run this after `writing-arkade-contracts` and before `arkade-contract`. The `.ark` file is already written. Read that file and write the README. Regenerate it when the file changes, in the same commit.
 
@@ -23,9 +23,9 @@ The deliverable is the app README, in this order. There is no second set of pict
 
 The opening is a few short paragraphs. Name each coin and which transaction spends it. Say which transaction does not spend which coin. A signature that lands on an output, and a later transaction that only reads that output, are two transactions. The later function's arguments are not that signature.
 
-State a formula only when the `.ark` file writes it, with the constants from that file. Carrier is 330 sats. A direct send to an address is a second coin. Only a spend that pays the continuation script changes the position the contract tracks. Do not draw the direct send as its own picture. Name the `.ark` paths these transactions spend.
+State a formula only when the `.ark` file writes it, with the constants from that file. Carrier is 330 sats. A direct send to an address is a second coin. Only a spend that pays the continuation script changes the position the contract tracks. Do not draw the direct send as its own picture. Name the functions in the `.ark` file that these transactions call.
 
-Where more than one owner needs a way out and that set is not named in the contract, `exit` is PULSE. One owner keeps that key on the leaf. A tokenized vault is the other case: it has no exit path. Do not draw one or add an exit heading for it.
+Where more than one owner needs a way out and that set is not named in the contract, `exit` is PULSE. One owner keeps that key on the exit path. A tokenized vault is the other case: it has no exit path. Do not draw one or add an exit heading for it.
 
 ### Contracts
 
@@ -49,10 +49,10 @@ One `###` per contract. Each function is a signature line and a short list. Do n
 
 The first sentence says which transaction this runs in and who signs.
 
-- A function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (`tweak(operator, fn)`), which the SDK expands to the server plus the function-tweaked emulator until the stack supports a single operator key. The operator cosigns. Anyone who can build that transaction can pass the `require`. When the `require` checks a signature, that signature is part of the transaction. `complete` checks `checkSigFromStack` on the oracle. The oracle attests the message. Say when a person does not sign.
-- A tapscript names the keys on the leaf. One with the name of a function with Arkade Script replaces that function's synthesized leaf, so list its keys there. The receiver spending the script they named when they took the coins is the signature, as `OptionIntent` does.
+- A function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (`tweak(operator, fn)`), which the SDK expands to the operator key plus the emulator key, tweaked by the function, until the stack supports a single operator key. The operator cosigns. Anyone who can build that transaction can pass the `require`. When the `require` checks a signature, that signature is part of the transaction. `complete` checks `checkSigFromStack` on the oracle. The oracle attests the message. Say when a person does not sign.
+- A tapscript names the keys its path checks. One with the name of a function with Arkade Script replaces that function's synthesized Tapscript, so list its keys there. The receiver spending the script they named when they took the coins is the signature, as `OptionIntent` does.
 - One owner: `exit` is that key after `older(operatorExitDelay)`, on the published output.
-- PULSE: the contract does not name the set. The leaf is `older(operatorExitDelay)` and `checkSig(pulseSig, pulseKey)`. `pulseSig` is already on the lattice root. `pulseKey` is deleted after that tree is signed. Publishing the path from the batch output to this coin, then that owner's branch, is that owner's exit. Write PULSE only when the contract is that shape.
+- PULSE: the contract does not name the set. The exit path is `older(operatorExitDelay)` and `checkSig(pulseSig, pulseKey)`. `pulseSig` is already on the lattice root. `pulseKey` is deleted after that tree is signed. Publishing the path from the batch output to this coin, then that owner's branch, is that owner's exit. Write PULSE only when the contract is that shape.
 
 The list is the checks, in source order. Show the comparison the script writes. An output the script does not pin is unconstrained. Every output the function checks is in the Transactions picture. The picture does not drop one.
 
@@ -97,7 +97,7 @@ flowchart LR
 ```
 
 - Stadium `([...])` for a coin a contract names. Rectangle `["..."]` for a person's unbound coins and for change. Circle `((...))` for the transaction. The circle is the action, two lines at most.
-- A funding picture is rectangles for `in 0…` and for change, a stadium for the new coin, and no dotted edge. Change says `when there is any`. A covenant picture draws every output the function counts. When the spend is not exact and the function does not pin `tx.numOutputs`, draw the change `.change(script)` adds as a rectangle labeled unconstrained, with no dotted edge.
+- A funding picture is rectangles for `in 0…` and for change, a stadium for the new coin, and no dotted edge. Change says `when there is any`. A spend picture draws every output the function counts. When the spend is not exact and the function does not pin `tx.numOutputs`, draw the change `.change(script)` adds as a rectangle labeled unconstrained, with no dotted edge.
 - Labels are `in N · role` and `out N · role`. A run of the same unbound inputs is `in 0…`. The function is the next line of a contract input. Break a label with `<br/>`. The middle dot is `·`.
 - A dotted edge only when that input's script checks that output. The label names the function and `same index`, or the check in the words the script writes. Omit the edge when the script does not write that check.
 - `entry` (`#f45d3c`, white text) is a coin a person spends into this transaction. When no person is paying in, `entry` is the subject input of the heading.
@@ -119,9 +119,9 @@ A formula the file writes goes in the opening. A price-function section is a fur
 
 Learn what one contract draws from escrow and one standing offer, then write the contract in this commit.
 
-Escrow is `compiler/examples/escrow/escrow.ark`. Party A sends the coin. `complete` pays `partyBScript` at least `amount`, and a surplus above 330 to `partyAScript`. `cancel` returns the coin after `checkTime(timeoutAt)`. The oracle signs the committed message, and `complete` checks `checkSigFromStack` on that signature. `complete` and `cancel` use the synthesized `<OPERATOR_KEY:fn>` leaf (expanded by the SDK to the server plus the function-tweaked emulator). `unilateral` is party A and party B after `older(operatorExitDelay)`. The transactions are the funding, `complete`, `cancel`, the exit, and one rejected spend.
+Escrow is `compiler/examples/escrow/escrow.ark`. Party A sends the coin. `complete` pays `partyBScript` at least `amount`, and a surplus above 330 to `partyAScript`. `cancel` returns the coin after `checkTime(timeoutAt)`. The oracle signs the committed message, and `complete` checks `checkSigFromStack` on that signature. `complete` and `cancel` use the synthesized `<OPERATOR_KEY:fn>` Tapscript (expanded by the SDK to the operator key plus the emulator key, tweaked by the function). `unilateral` is party A and party B after `older(operatorExitDelay)`. The transactions are the funding, `complete`, `cancel`, the exit, and one rejected spend.
 
-One standing offer is `compiler/examples/option/option_intent.ark`, or the pot. OptionIntent names `collateral`, `premium`, and `DUST` (330). The funder does not sign `finalize`. That spend takes this coin plus one input whose script is not this intent, and pays the scripts the constructor already named. The pot is the standing offer with no other amounts in the file: carrier 330, pot above it. Draw the one this contract is.
+One standing offer is `compiler/examples/option/option_intent.ark`, or the pot. OptionIntent names `collateral`, `premium`, and `DUST` (330). The funder does not sign `finalize`. That spend takes this coin plus one input whose script is not this contract's, and pays the scripts the constructor already named. The pot is the standing offer with no other amounts in the file: carrier 330, pot above it. Draw the one this contract is.
 
 ## Options
 
@@ -133,6 +133,6 @@ The interactive page is that options case. The control sets the public number th
 
 ## Check
 
-The README, the `.ark` file, and the artifact are in one commit. The order is opening, Contracts, Functions, Transactions. Every transaction picture has Inputs, the circle, and Outputs, the four classes, and the grey links. A dotted edge is a check the script writes. Every output the function checks is in the picture. A non-exact spend whose function does not pin `tx.numOutputs` shows the change `.change(script)` adds as unconstrained. Every satoshi amount is 330 or a literal in the `.ark` file. The opening says a direct send is a second coin, and no picture treats that send as the continuation. The rejected picture stays rejected, and it is last. Functions state that a `require` is not authorization, and a function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (expanded by the SDK to the server plus the function-tweaked emulator). There is no price-function section unless the script reads a public number, and no interactive page unless that number changes the payment.
+The README, the `.ark` file, and the artifact are in one commit. The order is opening, Contracts, Functions, Transactions. Every transaction picture has Inputs, the circle, and Outputs, the four classes, and the grey links. A dotted edge is a check the script writes. Every output the function checks is in the picture. A non-exact spend whose function does not pin `tx.numOutputs` shows the change `.change(script)` adds as unconstrained. Every satoshi amount is 330 or a literal in the `.ark` file. The opening says a direct send is a second coin, and no picture treats that send as the continuation. The rejected picture stays rejected, and it is last. Functions state that a `require` is not authorization, and a function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (expanded by the SDK to the operator key plus the emulator key, tweaked by the function). There is no price-function section unless the script reads a public number, and no interactive page unless that number changes the payment.
 
 Then spend the artifact with `arkade-contract`. The screen follows the transaction this README draws for the current coin and shows one next action. It does not invent a second protocol.
