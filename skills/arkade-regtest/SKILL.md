@@ -1,10 +1,10 @@
 ---
 name: arkade-regtest
 description: >
-  Run Arkade regtest and prove any Arkade contract with one end-to-end test.
+  Run Arkade regtest and prove any Arkade program with one end-to-end test.
   Use for ArkLabsHQ/arkade-regtest, arkd, the Bitcoin faucet, notes, asset
-  issuance, and the emulator. Use when testing an Arkade contract on
-  regtest. Do not write unit tests. Do not use for contract authoring.
+  issuance, and the emulator. Use when testing an Arkade program on
+  regtest. Do not write unit tests. Do not use for program authoring.
 ---
 
 # Arkade regtest
@@ -21,7 +21,7 @@ node regtest/regtest.mjs start --env .env.regtest --profile ark --profile emulat
 
 ## One-shot stack
 
-`node regtest/regtest.mjs start` with no profile flag brings up the full stack. A contract test needs `ark` and the emulator, as in the clone command above.
+`node regtest/regtest.mjs start` with no profile flag brings up the full stack. Testing a program needs `ark` and the emulator, as in the clone command above.
 
 Stop with `node regtest/regtest.mjs stop` (volumes stay). Wipe with `node regtest/regtest.mjs clean`. The SDK repository's `pnpm run regtest:*` scripts call this same CLI. Use them only when the working tree is that repository.
 
@@ -70,7 +70,7 @@ One of those steps sends sats to the contract address and fails if the UI counts
 
 Virtual txids are not on Esplora. Assert through the indexer. Mine, then ask Esplora, only for an unrolled exit.
 
-A refused cosignature on a spend through a function with Arkade Script is a key mismatch when `hex.encode(client.emulatorKey)` differs from the `signerPubkey` the emulator serves at `/v1/info`. `hex` is from `@scure/base`. `client.emulatorKey` is 33 bytes, and `signerPubkey` is the hex string. Compare those before changing the contract.
+A refused cosignature on a spend through a function with Arkade Script is a key mismatch when `hex.encode(client.emulatorKey)` differs from the `signerPubkey` the emulator serves at `/v1/info`. `hex` is from `@scure/base`. `client.emulatorKey` is 33 bytes, and `signerPubkey` is the hex string. Compare those before changing the program.
 
 If the stack is down, stop. A failing spend will not tell you that the operator is down. `curl -sf http://localhost:7070/v1/info` and, when the contract has a function with Arkade Script, the emulator on port 7073.
 

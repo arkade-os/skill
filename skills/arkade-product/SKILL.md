@@ -1,13 +1,13 @@
 ---
 name: arkade-product
 description: >
-  Decide what an Arkade contract tracks before writing it. Use when a coin, a
+  Decide what an Arkade program tracks before writing it. Use when a coin, a
   balance, a standing order, a staging output, or a token right is still
   unnamed. Run before writing-arkade-contracts. Do not use for arkadec,
   timelocks, the SDK, or regtest.
 ---
 
-# Decide the contract
+# Decide the program
 
 Run this before `writing-arkade-contracts`. The `.ark` file records choices already made. A screen that lists every function is the form this skill exists to prevent. Clocks and the exit path are that writing skill's job.
 
@@ -37,4 +37,4 @@ If the funder must sign every later spend, they have to be online. A standing or
 
 A tokenized vault has no exit path, so no holder can spend its output if the operator is unavailable. The operator still cosigns its spends, and accepts the output in a batch registration request and as a boarding input.
 
-Then write the contract, draw it with `covenant-viz`, spend the artifact, show the one next action from that transaction, and prove it on regtest. When the contract changes, that README is regenerated in the same commit as the `.ark` file.
+Then write the program, draw it with `covenant-viz`, spend the artifact, show the one next action from that transaction, and prove it on regtest. When the program changes, that README is regenerated in the same commit as the `.ark` file.

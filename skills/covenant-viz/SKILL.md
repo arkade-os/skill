@@ -1,7 +1,7 @@
 ---
 name: covenant-viz
 description: >
-  Write the Arkade contract README as contracts, functions, and one mermaid
+  Write the README of a `.ark` project as programs, functions, and one mermaid
   transaction per action: inputs, the action, then outputs, with the
   same-index check on a dotted edge. Say who signs versus who can build the
   synthesized `<OPERATOR_KEY:fn>` spend. A require is not
@@ -11,11 +11,11 @@ description: >
   use for arkadec, the SDK spend, or the product screen.
 ---
 
-# Draw the contract
+# Draw the program
 
 Run this after `writing-arkade-contracts` and before `arkade-contract`. The `.ark` file is already written. Read that file and write the README. Regenerate it when the file changes, in the same commit.
 
-The README has four parts: an opening, Contracts, Functions, then Transactions. Each transaction is one picture.
+The README has four parts: an opening, Programs, Functions, then Transactions. Each transaction is one picture.
 
 ## The README
 
@@ -27,9 +27,9 @@ State a formula only when the `.ark` file writes it, with the constants from tha
 
 Where more than one owner needs a way out and that set is not named in the contract, `exit` is PULSE. One owner keeps that key on the exit path. A tokenized vault is the other case: it has no exit path. Do not draw one or add an exit heading for it.
 
-### Contracts
+### Programs
 
-One `###` per contract. The constructor signature, then this table. Parameters that are one asset id share a row. A sentence after the table only when the next coin spends this continuation.
+One `###` per program. The constructor signature, then this table. Parameters that are one asset id share a row. A sentence after the table only when the next coin spends this continuation.
 
 | Parameter | Bound as |
 | --- | --- |
@@ -39,7 +39,7 @@ One `###` per contract. The constructor signature, then this table. Parameters t
 
 Open with: A `require` checks the transaction. It does not identify who may move the coins.
 
-One `###` per contract. Each function is a signature line and a short list. Do not draw a separate picture of who signs.
+One `###` per program. Each function is a signature line and a short list. Do not draw a separate picture of who signs.
 
 **name**(args) `Arkade Script + Tapscript`
 
@@ -117,11 +117,11 @@ A formula the file writes goes in the opening. A price-function section is a fur
 
 ## Examples
 
-Learn what one contract draws from escrow and one standing offer, then write the contract in this commit.
+Learn what a README draws from escrow and one standing offer, then write this program's README in this commit.
 
 Escrow is `compiler/examples/escrow/escrow.ark`. Party A sends the coin. `complete` pays `partyBScript` at least `amount`, and a surplus above 330 to `partyAScript`. `cancel` returns the coin after `checkTime(timeoutAt)`. The oracle signs the committed message, and `complete` checks `checkSigFromStack` on that signature. `complete` and `cancel` use the synthesized `<OPERATOR_KEY:fn>` Tapscript (expanded by the SDK to the operator key plus the emulator key, tweaked by the function). `unilateral` is party A and party B after `older(operatorExitDelay)`. The transactions are the funding, `complete`, `cancel`, the exit, and one rejected spend.
 
-One standing offer is `compiler/examples/option/option_intent.ark`, or the pot. OptionIntent names `collateral`, `premium`, and `DUST` (330). The funder does not sign `finalize`. That spend takes this coin plus one input whose script is not this contract's, and pays the scripts the constructor already named. The pot is the standing offer with no other amounts in the file: carrier 330, pot above it. Draw the one this contract is.
+One standing offer is `compiler/examples/option/option_intent.ark`, or the pot. OptionIntent names `collateral`, `premium`, and `DUST` (330). The funder does not sign `finalize`. That spend takes this coin plus one input whose script is not this contract's, and pays the scripts the constructor already named. The pot is the standing offer with no other amounts in the file: carrier 330, pot above it. Draw the one this program is.
 
 ## Options
 
@@ -133,6 +133,6 @@ The interactive page is that options case. The control sets the public number th
 
 ## Check
 
-The README, the `.ark` file, and the artifact are in one commit. The order is opening, Contracts, Functions, Transactions. Every transaction picture has Inputs, the circle, and Outputs, the four classes, and the grey links. A dotted edge is a check the script writes. Every output the function checks is in the picture. A non-exact spend whose function does not pin `tx.numOutputs` shows the change `.change(script)` adds as unconstrained. Every satoshi amount is 330 or a literal in the `.ark` file. The opening says a direct send is a second coin, and no picture treats that send as the continuation. The rejected picture stays rejected, and it is last. Functions state that a `require` is not authorization, and a function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (expanded by the SDK to the operator key plus the emulator key, tweaked by the function). There is no price-function section unless the script reads a public number, and no interactive page unless that number changes the payment.
+The README, the `.ark` file, and the artifact are in one commit. The order is opening, Programs, Functions, Transactions. Every transaction picture has Inputs, the circle, and Outputs, the four classes, and the grey links. A dotted edge is a check the script writes. Every output the function checks is in the picture. A non-exact spend whose function does not pin `tx.numOutputs` shows the change `.change(script)` adds as unconstrained. Every satoshi amount is 330 or a literal in the `.ark` file. The opening says a direct send is a second coin, and no picture treats that send as the continuation. The rejected picture stays rejected, and it is last. Functions state that a `require` is not authorization, and a function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (expanded by the SDK to the operator key plus the emulator key, tweaked by the function). There is no price-function section unless the script reads a public number, and no interactive page unless that number changes the payment.
 
 Then spend the artifact with `arkade-contract`. The screen follows the transaction this README draws for the current coin and shows one next action. It does not invent a second protocol.

@@ -4,7 +4,7 @@ description: >
   Build the one next action for an Arkade contract. Use after covenant-viz
   and arkade-contract, when the screen must follow that transaction. Emil's
   skills are motion after the flow is right. Do not invent a second
-  protocol. Do not use for contract authoring, timelocks, the SDK, or
+  protocol. Do not use for program authoring, timelocks, the SDK, or
   Arkade regtest.
 ---
 

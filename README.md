@@ -1,6 +1,6 @@
 # Arkade contract skills
 
-Skills for an Arkade product: decide it, write the contract, draw the coins, spend the artifact, show one next action, and prove it on regtest.
+Skills for an Arkade product: decide it, write the program, draw the coins, spend the artifact, show one next action, and prove it on regtest.
 
 Install them into a fresh project with the [skills CLI](https://skills.sh), then follow them in this order.
 
@@ -12,9 +12,9 @@ npx skills add arkade-os/skills
 
 1. **Product.** Follow `arkade-product`. A coin is not a balance. A `require` is not authorization. Pin the outputs in the address that gets funded. A standing order completes later without the funder. A token burn is the right, in place of `checkSig`.
 
-2. **Write the contract.** Follow `writing-arkade-contracts`. It clones [arkade-os/compiler](https://github.com/arkade-os/compiler) and runs `arkadec`. Commit the `.ark` file and the artifact with the README from the next step. Leave `compiler/` untracked.
+2. **Write the program.** Follow `writing-arkade-contracts`. It clones [arkade-os/compiler](https://github.com/arkade-os/compiler) and runs `arkadec`. Commit the `.ark` file and the artifact with the README from the next step. Leave `compiler/` untracked.
 
-3. **covenant-viz.** Follow `covenant-viz`. Regenerate the README in that same commit: the coins, each contract, each function as a signature and a short list, and one mermaid transaction per action. Inputs, the action, then outputs. A dotted edge is a same-index check the script writes. A `require` is not authorization. A direct send to an address is a second coin.
+3. **covenant-viz.** Follow `covenant-viz`. Regenerate the README in that same commit: the coins, each program, each function as a signature and a short list, and one mermaid transaction per action. Inputs, the action, then outputs. A dotted edge is a same-index check the script writes. A `require` is not authorization. A direct send to an address is a second coin.
 
 4. **Spend.** Follow `arkade-contract`. Mutinynet is the default session: `https://mutinynet.arkade.sh`, `https://emulator.mutinynet.arkade.sh`, `https://mempool.mutinynet.arkade.sh/api`. The page subscribes. `ContractManager` writes. The screen reads the repository after `vtxo_received` and `vtxo_spent`. Leave `vendor/` untracked.
 
