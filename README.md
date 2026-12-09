@@ -1,6 +1,6 @@
 # Arkade contract skills
 
-Skills for an Arkade product: decide it, write the program, draw the coins, spend the artifact, show one next action, and prove it on regtest.
+Skills for an Arkade product: decide it, write the program, draw the coins, spend the contract, show one next action, and prove it on regtest.
 
 Install them into a fresh project with the [skills CLI](https://skills.sh), then follow them in this order.
 

@@ -58,7 +58,7 @@ Run this project's one end-to-end file against the stack you just started. The S
 
 Fund an offchain wallet first, then `wallet.assetManager.issue({ amount })`. Skip this when the contract under test locks only sats. The result's `assetId` is genesis txid plus group index. `AssetId.fromString` gives `txid` and `groupIndex`. For a constructor parameter of type `AssetId`, pass `{ txid, gidx: groupIndex }` (or `"name.txid"` and `"name.gidx"`).
 
-A control asset is an issuance of amount `1n`. A later `issue({ amount, controlAssetId })` mints under that control. Poll `getVtxos()` until the amount is present. The indexer trails a settle and a mine; `waitFor` on the virtual output. When a locktime must still be immature, read Bitcoin Core with `node regtest/regtest.mjs rpc getblockcount`. An Esplora tip lags that height.
+A control asset is an issuance of amount `1n`. A later `issue({ amount, controlAssetId })` mints under that control. Poll `getVtxos()` until the amount is present. The indexer trails a settle and a mine; `waitFor` on the output. When a locktime must still be immature, read Bitcoin Core with `node regtest/regtest.mjs rpc getblockcount`. An Esplora tip lags that height.
 
 ## One functional test
 

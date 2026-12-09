@@ -1,7 +1,7 @@
 ---
 name: covenant-viz
 description: >
-  Write the README of a `.ark` project as programs, functions, and one mermaid
+  Write the README of an Arkade project as programs, functions, and one mermaid
   transaction per action: inputs, the action, then outputs, with the
   same-index check on a dotted edge. Say who signs versus who can build the
   synthesized `<OPERATOR_KEY:fn>` spend. A require is not
@@ -135,4 +135,4 @@ The interactive page is that options case. The control sets the public number th
 
 The README, the `.ark` file, and the artifact are in one commit. The order is opening, Programs, Functions, Transactions. Every transaction picture has Inputs, the circle, and Outputs, the four classes, and the grey links. A dotted edge is a check the script writes. Every output the function checks is in the picture. A non-exact spend whose function does not pin `tx.numOutputs` shows the change `.change(script)` adds as unconstrained. Every satoshi amount is 330 or a literal in the `.ark` file. The opening says a direct send is a second coin, and no picture treats that send as the continuation. The rejected picture stays rejected, and it is last. Functions state that a `require` is not authorization, and a function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (expanded by the SDK to the operator key plus the emulator key, tweaked by the function). There is no price-function section unless the script reads a public number, and no interactive page unless that number changes the payment.
 
-Then spend the artifact with `arkade-contract`. The screen follows the transaction this README draws for the current coin and shows one next action. It does not invent a second protocol.
+Then spend the contract with `arkade-contract`. The screen follows the transaction this README draws for the current coin and shows one next action. It does not invent a second protocol.

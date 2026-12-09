@@ -5,7 +5,7 @@ description: >
   arkadec to an artifact. Use for constructor state, spend functions,
   Tapscript, witnesses, output layouts, oracle checks, recursive
   beacons, timelocks, and fixed-point arithmetic. Do not use for compiler
-  implementation, spending the artifact, the transaction pictures, the product
+  implementation, spending the contract, the transaction pictures, the product
   UI, or Arkade regtest.
 ---
 

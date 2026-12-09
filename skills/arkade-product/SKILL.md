@@ -37,4 +37,4 @@ If the funder must sign every later spend, they have to be online. A standing or
 
 A tokenized vault has no exit path, so no holder can spend its output if the operator is unavailable. The operator still cosigns its spends, and accepts the output in a batch registration request and as a boarding input.
 
-Then write the program, draw it with `covenant-viz`, spend the artifact, show the one next action from that transaction, and prove it on regtest. When the program changes, that README is regenerated in the same commit as the `.ark` file.
+Then write the program, draw it with `covenant-viz`, spend the contract, show the one next action from that transaction, and prove it on regtest. When the program changes, that README is regenerated in the same commit as the `.ark` file.

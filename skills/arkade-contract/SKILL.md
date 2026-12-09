@@ -10,7 +10,7 @@ description: >
 
 # Spend any Arkade contract
 
-This skill is used from a fresh project. The artifact is produced by the `writing-arkade-contracts` skill (`arkadec` `0.1.0` from [arkade-os/compiler](https://github.com/arkade-os/compiler), or `@arkade-os/sdk/compiler` with `@arkade-os/compiler` `0.1.0`). `covenant-viz` has already drawn the transactions. This skill spends that committed JSON. The same steps cover any contract. Function names on `contract.functions` are the function names in the `.ark` file. Spend the outputs that function checks. If the transaction omitted one, regenerate the README. Do not add an output the function does not check. When the spend is not exact and the function does not pin `tx.numOutputs`, the change `.change(script)` adds is drawn unconstrained.
+This skill is used from a fresh project. The artifact is produced by the `writing-arkade-contracts` skill (`arkadec` `0.1.0` from [arkade-os/compiler](https://github.com/arkade-os/compiler), or `@arkade-os/sdk/compiler` with `@arkade-os/compiler` `0.1.0`). `covenant-viz` has already drawn the transactions. This skill spends a contract made from that committed JSON. The same steps cover any contract. Function names on `contract.functions` are the function names in the `.ark` file. Spend the outputs that function checks. If the transaction omitted one, regenerate the README. Do not add an output the function does not check. When the spend is not exact and the function does not pin `tx.numOutputs`, the change `.change(script)` adds is drawn unconstrained.
 
 Pull the SDK. It is not already in this project.
 
@@ -22,9 +22,9 @@ pnpm add @arkade-os/sdk
 
 ## Ownership
 
-- `ContractWatcher` emits `vtxo_received` and `vtxo_spent`. It does not write repositories and it does not read virtual output state from the indexer.
-- `ContractManager` is the only writer of contract and virtual output rows. It subscribes to the watcher and fetches fresh virtual outputs from the indexer.
-- `Wallet` and `ReadonlyWallet` read balance and virtual outputs from repositories. Indexer sync goes through the manager.
+- `ContractWatcher` emits `vtxo_received` and `vtxo_spent`. It does not write repositories and it does not read output state from the indexer.
+- `ContractManager` is the only writer of contract and output rows. It subscribes to the watcher and fetches fresh outputs from the indexer.
+- `Wallet` and `ReadonlyWallet` read balance and outputs from repositories. Indexer sync goes through the manager.
 - Repository interfaces carry `readonly version`. `ContractRepository` is version 3. Version 2 added `Contract.watch` (a row with no value is watched). Version 3 removed the unpaged `getContracts`; implementations provide `getContractsPage`. A new field bumps that version in the interface and every implementation (`inMemory`, `indexedDB`, `sqlite`, `realm`).
 - The wallet owns keys. Ask `wallet.getNextSigningDescriptor()` and `wallet.signerForDescriptor(descriptor)`. Do not call `randomSecretKey()` for a signing key, and do not branch on wallet type.
 
