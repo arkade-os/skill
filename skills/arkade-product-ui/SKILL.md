@@ -4,7 +4,7 @@ description: >
   Build the one next action for an Arkade contract. Use after covenant-viz
   and arkade-contract, when the screen must follow that transaction. Emil's
   skills are motion after the flow is right. Do not invent a second
-  protocol. Do not use for contract authoring, timelocks, the SDK, or
+  protocol. Do not use for program authoring, timelocks, the SDK, or
   Arkade regtest.
 ---
 
@@ -28,7 +28,7 @@ Numbers the user sees are the integers the covenant computes, in the units the c
 
 Say when the page does not broadcast. A hash of the form fields is not a script, an address, or a payment.
 
-Show each clock the contract defines, under the name `writing-arkade-contracts` gives it. One control does not stand for two of them. Enable a spend that the operator cosigns when `getUtxos()` returns a spendable coin. For an `older` exit, track the unrolled onchain output and its maturity separately; show a loader while that state is unknown.
+Show each clock the contract defines, under the name `writing-arkade-programs` gives it. One control does not stand for two of them. Enable a spend that the operator cosigns when `getUtxos()` returns a spendable coin. For an `older` exit, track the unrolled onchain output and its maturity separately; show a loader while that state is unknown.
 
 External data fails closed. Show the failure. Do not substitute a price, a balance, or a confirmation the feed did not return. A price control exists only when the README has a price function, because the script reads a public number and the payment changes with it.
 
